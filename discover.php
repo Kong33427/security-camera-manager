@@ -1,0 +1,97 @@
+<?php
+require_once __DIR__ . '/includes/auth.php';
+requireLogin();
+session_write_close();
+header('Content-Type: application/json');
+
+$recId  = $_GET['rec_id'] ?? '';
+$config = loadCameras();
+$rec    = null;
+foreach ($config['recorders'] as $r) {
+    if ($r['id'] === $recId) { $rec = $r; break; }
+}
+if (!$rec) {
+    echo json_encode(['ok' => false, 'message' => 'Recorder not found.']); exit;
+}
+
+$base = rtrim($rec['url'], '/');
+$auth = $rec['username'] . ':' . $rec['password'];
+
+$channels = [];
+$firstErr = ['code' => 0, 'err' => ''];
+
+// 1) Try NVR InputProxy (IP cameras attached to NVR)
+$r1 = hikGet($base . '/ISAPI/ContentMgmt/InputProxy/channels', $auth);
+$firstErr = ['code' => $r1['code'], 'err' => $r1['err']];
+if ($r1['code'] === 200 && $r1['body']) {
+    $xml = hikParseXml($r1['body']);
+    if ($xml) {
+        foreach ($xml->children() as $ch) {
+            $id  = (int)$ch->id;
+            $ip  = trim((string)($ch->sourceInputPortDescriptor->ipAddress ?? ''));
+            if ($id > 0) {
+                $channels[] = [
+                    'id'      => $id,
+                    'name'    => trim((string)$ch->name) ?: 'Camera ' . $id,
+                    'channel' => $id * 100 + 1,
+                    'ip'      => $ip,
+                ];
+            }
+        }
+    }
+}
+
+// 2) Try Video Inputs (DVR analog / direct NVR channels)
+if (empty($channels)) {
+    $r2 = hikGet($base . '/ISAPI/System/Video/inputs/channels', $auth);
+    if ($r2['code'] === 200 && $r2['body']) {
+        $xml = hikParseXml($r2['body']);
+        if ($xml) {
+            foreach ($xml->children() as $ch) {
+                $id = (int)$ch->id;
+                if ($id > 0) {
+                    $channels[] = [
+                        'id'      => $id,
+                        'name'    => trim((string)$ch->name) ?: 'Camera ' . $id,
+                        'channel' => $id * 100 + 1,
+                        'ip'      => '',
+                    ];
+                }
+            }
+        }
+    }
+}
+
+// 3) Fallback: probe channels 101–1601 with snapshot requests
+if (empty($channels)) {
+    for ($i = 1; $i <= 16; $i++) {
+        $ch_num = $i * 100 + 1;
+        $probe  = hikGet($base . '/ISAPI/Streaming/channels/' . $ch_num . '/picture', $auth);
+        if ($probe['code'] === 200) {
+            $channels[] = ['id' => $i, 'name' => 'Camera ' . $i, 'channel' => $ch_num, 'ip' => ''];
+        }
+    }
+    if (empty($channels)) {
+        $msg = 'No cameras found.';
+        if ($firstErr['err'])             $msg .= ' Error: ' . $firstErr['err'];
+        elseif ($firstErr['code'] === 401) $msg .= ' Authentication failed (HTTP 401). Check username/password.';
+        elseif ($firstErr['code'] === 0)   $msg .= ' Could not reach the recorder. Check the URL and network.';
+        else                               $msg .= ' HTTP ' . $firstErr['code'];
+        echo json_encode(['ok' => false, 'message' => $msg]); exit;
+    }
+}
+
+// Mark cameras already added to this recorder
+$existing = [];
+foreach ($config['recorders'] as $r) {
+    if ($r['id'] === $recId) {
+        foreach ($r['cameras'] ?? [] as $c) { $existing[] = (int)$c['channel']; }
+        break;
+    }
+}
+foreach ($channels as &$ch) {
+    $ch['already_added'] = in_array($ch['channel'], $existing);
+}
+unset($ch);
+
+echo json_encode(['ok' => true, 'channels' => $channels]);

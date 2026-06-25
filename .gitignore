@@ -1,0 +1,15 @@
+# Sensitive config files
+includes/config.php
+save_line_settings.php
+
+# Environment files
+.env
+*.env
+
+# XAMPP / system files
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+logs/

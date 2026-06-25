@@ -1,0 +1,15 @@
+{
+    "enabled": true,
+    "channel_access_token": "mKcaalBdN1dgV8W4JK3DLwx7bpafVdIEuVQWl+a44o31NodNy+TrPqMci2sV8liAtxFEe4\/ozlC+bdcIha3H7YkPkvEvUF6UHzIe1wabDClrnRfoOSHNsgI9RD+svtknu5XzFpxXGYLh1MBrSpbtawdB04t89\/1O\/w1cDnyilFU=",
+    "group_ids": [
+        "C2f726af4eef88285956d01b1cb3b0207"
+    ],
+    "test_group_ids": [
+        "C931ce4cfa45afc9123d62761111854c9"
+    ],
+    "use_test_group": false,
+    "supabase_url": "https:\/\/bvvqelnncxwhtottzabt.supabase.co",
+    "supabase_key": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJ2dnFlbG5uY3h3aHRvdHR6YWJ0Iiwicm9sZSI6InNlcnZpY2Vfcm9sZSIsImlhdCI6MTc3OTY5MzgxNCwiZXhwIjoyMDk1MjY5ODE0fQ.sjkmlecoSIvtvctbaeXE03m-c7Ytu6I9hyV4iu-gSH8",
+    "supabase_bucket": "Snapshots",
+    "supabase_retention_days": 7
+}

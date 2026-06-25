@@ -1,0 +1,1079 @@
+{
+    "recorders": [
+        {
+            "id": "4878a4472d29bc41",
+            "name": "GW1",
+            "url": "http:\/\/sure1.fortiddns.com:91",
+            "username": "admin",
+            "password": "bcf12345",
+            "cameras": [
+                {
+                    "id": "9194e9bfcf68f832",
+                    "name": "Camera 1",
+                    "channel": 101,
+                    "enabled": true,
+                    "ip": "192.168.52.232"
+                },
+                {
+                    "id": "ea22a19116d69a3b",
+                    "name": "Camera 2",
+                    "channel": 201,
+                    "enabled": true,
+                    "ip": "192.168.2.250"
+                },
+                {
+                    "id": "99e0ccba6bd13b44",
+                    "name": "Camera 3",
+                    "channel": 301,
+                    "enabled": true,
+                    "ip": "192.168.2.251"
+                },
+                {
+                    "id": "4c9e11e3e9981dd1",
+                    "name": "Camera 4",
+                    "channel": 401,
+                    "enabled": true,
+                    "ip": "192.168.2.252"
+                },
+                {
+                    "id": "10f4d9639a357e97",
+                    "name": "Camera 5",
+                    "channel": 501,
+                    "enabled": true,
+                    "ip": "192.168.52.223"
+                },
+                {
+                    "id": "615877e38e68aaed",
+                    "name": "Camera 6",
+                    "channel": 601,
+                    "enabled": true,
+                    "ip": "192.168.52.249"
+                },
+                {
+                    "id": "c8b18a65efa296a3",
+                    "name": "Camera 7",
+                    "channel": 701,
+                    "enabled": true,
+                    "ip": "192.168.50.208"
+                },
+                {
+                    "id": "24396e91966e5368",
+                    "name": "Camera 8",
+                    "channel": 801,
+                    "enabled": true,
+                    "ip": "192.168.52.96"
+                },
+                {
+                    "id": "d04e3aa1171d8d40",
+                    "name": "Camera 9",
+                    "channel": 901,
+                    "enabled": true,
+                    "ip": "192.168.52.252"
+                },
+                {
+                    "id": "d5d0d911e5cb2808",
+                    "name": "Camera 10",
+                    "channel": 1001,
+                    "enabled": true,
+                    "ip": "192.168.52.221"
+                },
+                {
+                    "id": "62da6a700b99830f",
+                    "name": "Camera 11",
+                    "channel": 1101,
+                    "enabled": true,
+                    "ip": "192.168.52.224"
+                },
+                {
+                    "id": "ffb049614145f206",
+                    "name": "Camera 12",
+                    "channel": 1201,
+                    "enabled": true,
+                    "ip": "192.168.52.216"
+                },
+                {
+                    "id": "52496a530e76ad6b",
+                    "name": "Camera 13",
+                    "channel": 1301,
+                    "enabled": true,
+                    "ip": "192.168.52.227"
+                },
+                {
+                    "id": "dce34db2bd82f684",
+                    "name": "Camera 14",
+                    "channel": 1401,
+                    "enabled": true,
+                    "ip": "192.168.52.193"
+                },
+                {
+                    "id": "1a66475055a91614",
+                    "name": "Camera 15",
+                    "channel": 1501,
+                    "enabled": true,
+                    "ip": "192.168.52.98"
+                },
+                {
+                    "id": "daf79c32d3900901",
+                    "name": "Camera 16",
+                    "channel": 1601,
+                    "enabled": true,
+                    "ip": "192.168.52.246"
+                }
+            ]
+        },
+        {
+            "id": "5b31be8060576fd0",
+            "name": "GW2",
+            "url": "http:\/\/sure1.fortiddns.com:92",
+            "username": "admin",
+            "password": "bcf12345",
+            "cameras": [
+                {
+                    "id": "5c4ee2094aa9e66f",
+                    "name": "Camera 1",
+                    "channel": 101,
+                    "enabled": true,
+                    "ip": "192.168.50.133"
+                },
+                {
+                    "id": "c80422a8d14731b3",
+                    "name": "Camera 2",
+                    "channel": 201,
+                    "enabled": true,
+                    "ip": "192.168.52.239"
+                },
+                {
+                    "id": "4e7454243a7771c9",
+                    "name": "Camera 3",
+                    "channel": 301,
+                    "enabled": true,
+                    "ip": "192.168.52.234"
+                },
+                {
+                    "id": "d94df1f85f8cf6df",
+                    "name": "Camera 4",
+                    "channel": 401,
+                    "enabled": true,
+                    "ip": "192.168.52.222"
+                },
+                {
+                    "id": "6bb4d2d20d58f737",
+                    "name": "Camera 5",
+                    "channel": 501,
+                    "enabled": true,
+                    "ip": "192.168.52.240"
+                },
+                {
+                    "id": "a7bb09921e849e0d",
+                    "name": "Camera 6",
+                    "channel": 601,
+                    "enabled": true,
+                    "ip": "192.168.52.236"
+                },
+                {
+                    "id": "e4079fa15df6d498",
+                    "name": "Camera 7",
+                    "channel": 701,
+                    "enabled": true,
+                    "ip": "192.168.52.226"
+                },
+                {
+                    "id": "2a1628e1127e3794",
+                    "name": "Camera 8",
+                    "channel": 801,
+                    "enabled": true,
+                    "ip": "192.168.52.248"
+                },
+                {
+                    "id": "e672ab606095948b",
+                    "name": "Camera 9",
+                    "channel": 901,
+                    "enabled": true,
+                    "ip": "192.168.52.238"
+                },
+                {
+                    "id": "901e37501ffeecd9",
+                    "name": "Camera 10",
+                    "channel": 1001,
+                    "enabled": true,
+                    "ip": "192.168.52.241"
+                },
+                {
+                    "id": "c2860a0975cf3200",
+                    "name": "Camera 11",
+                    "channel": 1101,
+                    "enabled": true,
+                    "ip": "192.168.52.212"
+                },
+                {
+                    "id": "b442dceb82805021",
+                    "name": "Camera 12",
+                    "channel": 1201,
+                    "enabled": true,
+                    "ip": "192.168.52.213"
+                },
+                {
+                    "id": "1f6785bf518a6295",
+                    "name": "Camera 13",
+                    "channel": 1301,
+                    "enabled": true,
+                    "ip": "192.168.52.211"
+                },
+                {
+                    "id": "38ef5a18a8fb6153",
+                    "name": "Camera 14",
+                    "channel": 1401,
+                    "enabled": true,
+                    "ip": "192.168.52.253"
+                },
+                {
+                    "id": "cd75b62e22d82d49",
+                    "name": "Camera 15",
+                    "channel": 1501,
+                    "enabled": true,
+                    "ip": "192.168.52.214"
+                },
+                {
+                    "id": "bab43ad8408ae3cb",
+                    "name": "Camera 16",
+                    "channel": 1601,
+                    "enabled": true,
+                    "ip": "192.168.52.231"
+                }
+            ]
+        },
+        {
+            "id": "24d486fed441ee4f",
+            "name": "GW3",
+            "url": "http:\/\/sure1.fortiddns.com:93",
+            "username": "admin",
+            "password": "bcf112233",
+            "cameras": [
+                {
+                    "id": "2de1327957b76efa",
+                    "name": "Camera 6",
+                    "channel": 601,
+                    "enabled": true,
+                    "ip": "192.168.52.210"
+                },
+                {
+                    "id": "22fe780bbbe04685",
+                    "name": "Camera 11",
+                    "channel": 1101,
+                    "enabled": true,
+                    "ip": "192.168.52.230"
+                },
+                {
+                    "id": "92c71bc529121ff3",
+                    "name": "Camera 1",
+                    "channel": 101,
+                    "enabled": true,
+                    "ip": "192.168.52.220"
+                },
+                {
+                    "id": "c0ecc24d08c104d2",
+                    "name": "Camera 2",
+                    "channel": 201,
+                    "enabled": true,
+                    "ip": "192.168.52.247"
+                },
+                {
+                    "id": "d2731ac0309d2039",
+                    "name": "Camera 3",
+                    "channel": 301,
+                    "enabled": true,
+                    "ip": "192.168.52.192"
+                },
+                {
+                    "id": "cae7c78bd28b9493",
+                    "name": "Camera 4",
+                    "channel": 401,
+                    "enabled": true,
+                    "ip": "192.168.52.242"
+                },
+                {
+                    "id": "979c1b9d5f5b2352",
+                    "name": "Camera 5",
+                    "channel": 501,
+                    "enabled": true,
+                    "ip": "192.168.52.243"
+                },
+                {
+                    "id": "371b94c84a5774cf",
+                    "name": "Camera 7",
+                    "channel": 701,
+                    "enabled": true,
+                    "ip": "192.168.52.194"
+                },
+                {
+                    "id": "9337dd60f09fea19",
+                    "name": "Camera 8",
+                    "channel": 801,
+                    "enabled": true,
+                    "ip": "192.168.52.218"
+                },
+                {
+                    "id": "0fa1841e37318011",
+                    "name": "Camera 9",
+                    "channel": 901,
+                    "enabled": true,
+                    "ip": "192.168.52.228"
+                },
+                {
+                    "id": "ede9848ef04aa061",
+                    "name": "Camera 10",
+                    "channel": 1001,
+                    "enabled": true,
+                    "ip": "192.168.52.229"
+                },
+                {
+                    "id": "da93a1af8b2b303b",
+                    "name": "Camera 12",
+                    "channel": 1201,
+                    "enabled": true,
+                    "ip": "192.168.52.235"
+                },
+                {
+                    "id": "a2d01bb5b0d64995",
+                    "name": "Camera 13",
+                    "channel": 1301,
+                    "enabled": true,
+                    "ip": "192.168.52.251"
+                },
+                {
+                    "id": "ea05b3936265171d",
+                    "name": "Camera 14",
+                    "channel": 1401,
+                    "enabled": true,
+                    "ip": "192.168.52.237"
+                },
+                {
+                    "id": "497d732c523a2750",
+                    "name": "Camera 15",
+                    "channel": 1501,
+                    "enabled": true,
+                    "ip": "192.168.52.180"
+                },
+                {
+                    "id": "bd94a1ec1a1be607",
+                    "name": "Camera 16",
+                    "channel": 1601,
+                    "enabled": true,
+                    "ip": "192.168.52.181"
+                }
+            ]
+        },
+        {
+            "id": "df684c1bc75396e3",
+            "name": "GW4",
+            "url": "http:\/\/sure1.fortiddns.com:94",
+            "username": "admin",
+            "password": "bcf12345",
+            "cameras": [
+                {
+                    "id": "a7d70368ad0bb723",
+                    "name": "Camera 1",
+                    "channel": 101,
+                    "enabled": true,
+                    "ip": "192.168.52.215"
+                },
+                {
+                    "id": "47e9455c34ab5316",
+                    "name": "Camera 2",
+                    "channel": 201,
+                    "enabled": true,
+                    "ip": "192.168.52.209"
+                },
+                {
+                    "id": "a2980943af30d199",
+                    "name": "Camera 3",
+                    "channel": 301,
+                    "enabled": true,
+                    "ip": "192.168.52.244"
+                },
+                {
+                    "id": "0316ff51a9c78e58",
+                    "name": "Camera 4",
+                    "channel": 401,
+                    "enabled": true,
+                    "ip": "192.168.52.95"
+                },
+                {
+                    "id": "5d8b69862402c809",
+                    "name": "Camera 5",
+                    "channel": 501,
+                    "enabled": true,
+                    "ip": "192.168.52.94"
+                },
+                {
+                    "id": "205c7a670a860285",
+                    "name": "Camera 6",
+                    "channel": 601,
+                    "enabled": true,
+                    "ip": "192.168.52.217"
+                },
+                {
+                    "id": "a113545f3ff09d6a",
+                    "name": "Camera 7",
+                    "channel": 701,
+                    "enabled": true,
+                    "ip": "192.168.52.97"
+                },
+                {
+                    "id": "2a921153bb36f9ed",
+                    "name": "Camera 8",
+                    "channel": 801,
+                    "enabled": true,
+                    "ip": "192.168.52.90"
+                },
+                {
+                    "id": "94455abd76b127a0",
+                    "name": "Camera 9",
+                    "channel": 901,
+                    "enabled": true,
+                    "ip": "192.168.52.85"
+                },
+                {
+                    "id": "4b2027c5bae27ce0",
+                    "name": "Camera 10",
+                    "channel": 1001,
+                    "enabled": true,
+                    "ip": "192.168.52.86"
+                },
+                {
+                    "id": "55a4f9377ff5a9fc",
+                    "name": "Camera 11",
+                    "channel": 1101,
+                    "enabled": true,
+                    "ip": "192.168.52.87"
+                },
+                {
+                    "id": "62c89e103a135ef2",
+                    "name": "Camera 12",
+                    "channel": 1201,
+                    "enabled": true,
+                    "ip": "192.168.52.89"
+                },
+                {
+                    "id": "c695e47d715c821a",
+                    "name": "Camera 13",
+                    "channel": 1301,
+                    "enabled": true,
+                    "ip": "192.168.52.91"
+                },
+                {
+                    "id": "312238a8ff850f85",
+                    "name": "Camera 14",
+                    "channel": 1401,
+                    "enabled": true,
+                    "ip": "192.168.52.88"
+                },
+                {
+                    "id": "166792de10df1d11",
+                    "name": "Camera 15",
+                    "channel": 1501,
+                    "enabled": true,
+                    "ip": "192.168.52.92"
+                },
+                {
+                    "id": "b9c8d17c4f072589",
+                    "name": "Camera 16",
+                    "channel": 1601,
+                    "enabled": true,
+                    "ip": "192.168.52.93"
+                }
+            ]
+        },
+        {
+            "id": "e8f6bb1181d4a4de",
+            "name": "IND1",
+            "url": "http:\/\/sure2.fortiddns.com:91",
+            "username": "admin",
+            "password": "bcf123456",
+            "cameras": [
+                {
+                    "id": "0d37cd82909a76b5",
+                    "name": "Camera 1",
+                    "channel": 101,
+                    "enabled": true,
+                    "ip": "192.168.29.232"
+                },
+                {
+                    "id": "995adcc439a69af3",
+                    "name": "Camera 2",
+                    "channel": 201,
+                    "enabled": true,
+                    "ip": "192.168.29.233"
+                },
+                {
+                    "id": "aefe9a457e7d1f6d",
+                    "name": "Camera 3",
+                    "channel": 301,
+                    "enabled": true,
+                    "ip": "192.168.29.234"
+                },
+                {
+                    "id": "670121d9958542c5",
+                    "name": "Camera 4",
+                    "channel": 401,
+                    "enabled": true,
+                    "ip": "192.168.29.236"
+                },
+                {
+                    "id": "8aea77f839d4d856",
+                    "name": "Camera 5",
+                    "channel": 501,
+                    "enabled": true,
+                    "ip": "192.168.29.235"
+                },
+                {
+                    "id": "70d2dc483d3751f1",
+                    "name": "Camera 6",
+                    "channel": 601,
+                    "enabled": true,
+                    "ip": "192.168.29.194"
+                },
+                {
+                    "id": "5eeb04f1f12fdd18",
+                    "name": "Camera 7",
+                    "channel": 701,
+                    "enabled": true,
+                    "ip": "192.168.29.248"
+                },
+                {
+                    "id": "2ca713b830ad0325",
+                    "name": "Camera 8",
+                    "channel": 801,
+                    "enabled": true,
+                    "ip": "192.168.29.195"
+                },
+                {
+                    "id": "6e89ef878bebe597",
+                    "name": "Camera 9",
+                    "channel": 901,
+                    "enabled": true,
+                    "ip": "192.168.29.180"
+                },
+                {
+                    "id": "f23800126b1da9b2",
+                    "name": "Camera 10",
+                    "channel": 1001,
+                    "enabled": true,
+                    "ip": "192.168.29.224"
+                },
+                {
+                    "id": "5f244de07d2e41f1",
+                    "name": "Camera 11",
+                    "channel": 1101,
+                    "enabled": true,
+                    "ip": "192.168.29.218"
+                },
+                {
+                    "id": "4fd1717645b4b025",
+                    "name": "Camera 12",
+                    "channel": 1201,
+                    "enabled": true,
+                    "ip": "192.168.29.239"
+                },
+                {
+                    "id": "3eb7fc3a2c7bf968",
+                    "name": "Camera 13",
+                    "channel": 1301,
+                    "enabled": true,
+                    "ip": "192.168.29.223"
+                },
+                {
+                    "id": "5ab17d5b9fd0ac73",
+                    "name": "Camera 14",
+                    "channel": 1401,
+                    "enabled": true,
+                    "ip": "192.168.29.166"
+                },
+                {
+                    "id": "6b50b2cecdb4f6cc",
+                    "name": "Camera 15",
+                    "channel": 1501,
+                    "enabled": true,
+                    "ip": "192.168.29.165"
+                },
+                {
+                    "id": "c4795e30f3d55556",
+                    "name": "Camera 16",
+                    "channel": 1601,
+                    "enabled": true,
+                    "ip": "192.168.29.222"
+                }
+            ]
+        },
+        {
+            "id": "9db407504701998a",
+            "name": "IND2",
+            "url": "http:\/\/sure2.fortiddns.com:92",
+            "username": "admin",
+            "password": "bcf123456",
+            "cameras": [
+                {
+                    "id": "d01962acb40b77bf",
+                    "name": "IP Camera1",
+                    "channel": 101,
+                    "enabled": true,
+                    "ip": "192.168.29.202"
+                },
+                {
+                    "id": "078b2a72767b56bb",
+                    "name": "Camera 2",
+                    "channel": 201,
+                    "enabled": true,
+                    "ip": "192.168.29.163"
+                },
+                {
+                    "id": "32d5d46d5cebd3d1",
+                    "name": "IP Camera3",
+                    "channel": 301,
+                    "enabled": true,
+                    "ip": "192.168.29.179"
+                },
+                {
+                    "id": "2dbd8477cb11a38b",
+                    "name": "IP Camera4",
+                    "channel": 401,
+                    "enabled": true,
+                    "ip": "192.168.29.209"
+                },
+                {
+                    "id": "2a1536c97c4c504f",
+                    "name": "IP Camera5",
+                    "channel": 501,
+                    "enabled": true,
+                    "ip": "192.168.29.225"
+                },
+                {
+                    "id": "e7b8de368b4206e9",
+                    "name": "IP Camera6",
+                    "channel": 601,
+                    "enabled": true,
+                    "ip": "192.168.29.178"
+                },
+                {
+                    "id": "1ed9e7dc10ad5576",
+                    "name": "IP Camera7",
+                    "channel": 701,
+                    "enabled": true,
+                    "ip": "192.168.29.229"
+                },
+                {
+                    "id": "34a030b129dfc29a",
+                    "name": "IP Camera8",
+                    "channel": 801,
+                    "enabled": true,
+                    "ip": "192.168.29.215"
+                },
+                {
+                    "id": "1dbb4a4734cab301",
+                    "name": "IP Camera9",
+                    "channel": 901,
+                    "enabled": true,
+                    "ip": "192.168.29.177"
+                },
+                {
+                    "id": "0a5a14fe89ceb617",
+                    "name": "IP Camera10",
+                    "channel": 1001,
+                    "enabled": true,
+                    "ip": "192.168.29.226"
+                },
+                {
+                    "id": "f7384e00e89eb6af",
+                    "name": "IP Camera11",
+                    "channel": 1101,
+                    "enabled": true,
+                    "ip": "192.168.29.230"
+                },
+                {
+                    "id": "203ed4f6c9eb59b9",
+                    "name": "Camera 12",
+                    "channel": 1201,
+                    "enabled": true,
+                    "ip": "192.168.29.231"
+                },
+                {
+                    "id": "b91cee4db25f2573",
+                    "name": "IP Camera13",
+                    "channel": 1301,
+                    "enabled": true,
+                    "ip": "192.168.29.240"
+                },
+                {
+                    "id": "2b6226f685a8c476",
+                    "name": "IP Camera14",
+                    "channel": 1401,
+                    "enabled": true,
+                    "ip": "192.168.29.228"
+                },
+                {
+                    "id": "2102df54e671d461",
+                    "name": "IP Camera15",
+                    "channel": 1501,
+                    "enabled": true,
+                    "ip": "192.168.29.243"
+                },
+                {
+                    "id": "cb4fbcf3a313643d",
+                    "name": "IP Camera16",
+                    "channel": 1601,
+                    "enabled": true,
+                    "ip": "192.168.29.219"
+                }
+            ]
+        },
+        {
+            "id": "17e874f58b45f5b8",
+            "name": "IND3",
+            "url": "http:\/\/sure2.fortiddns.com:93",
+            "username": "admin",
+            "password": "bcf123456",
+            "cameras": [
+                {
+                    "id": "2f89a83ad99b744d",
+                    "name": "Camera 1",
+                    "channel": 101,
+                    "enabled": true,
+                    "ip": "192.168.29.205"
+                },
+                {
+                    "id": "b97071bd30557b78",
+                    "name": "Camera 2",
+                    "channel": 201,
+                    "enabled": true,
+                    "ip": "192.168.29.204"
+                },
+                {
+                    "id": "7ab86ea6cf2ccb49",
+                    "name": "Camera 3",
+                    "channel": 301,
+                    "enabled": true,
+                    "ip": "192.168.29.203"
+                },
+                {
+                    "id": "04c1906c5669999a",
+                    "name": "Camera 4",
+                    "channel": 401,
+                    "enabled": true,
+                    "ip": "192.168.29.192"
+                },
+                {
+                    "id": "4e427e22b8bddc34",
+                    "name": "Camera 5",
+                    "channel": 501,
+                    "enabled": true,
+                    "ip": "192.168.29.155"
+                },
+                {
+                    "id": "448d868059d121bf",
+                    "name": "Camera 6",
+                    "channel": 601,
+                    "enabled": true,
+                    "ip": "192.168.29.156"
+                },
+                {
+                    "id": "8a747c922dd75687",
+                    "name": "Camera 7",
+                    "channel": 701,
+                    "enabled": true,
+                    "ip": "192.168.29.201"
+                },
+                {
+                    "id": "f534f6e68e8e918c",
+                    "name": "Camera 8",
+                    "channel": 801,
+                    "enabled": true,
+                    "ip": "192.168.29.157"
+                },
+                {
+                    "id": "c22297ec4451f12c",
+                    "name": "Camera 9",
+                    "channel": 901,
+                    "enabled": true,
+                    "ip": "192.168.29.206"
+                },
+                {
+                    "id": "5df0bf3c1dd76dc5",
+                    "name": "Camera 10",
+                    "channel": 1001,
+                    "enabled": true,
+                    "ip": "192.168.29.164"
+                },
+                {
+                    "id": "2fb8096e62d644d4",
+                    "name": "Camera 11",
+                    "channel": 1101,
+                    "enabled": true,
+                    "ip": "192.168.29.214"
+                },
+                {
+                    "id": "0d89032d785e22f7",
+                    "name": "Camera 12",
+                    "channel": 1201,
+                    "enabled": true,
+                    "ip": "192.168.29.210"
+                },
+                {
+                    "id": "0b5855a08298df95",
+                    "name": "Camera 13",
+                    "channel": 1301,
+                    "enabled": true,
+                    "ip": "192.168.29.191"
+                },
+                {
+                    "id": "dab02badcc63c848",
+                    "name": "Camera 14",
+                    "channel": 1401,
+                    "enabled": true,
+                    "ip": "192.168.29.190"
+                },
+                {
+                    "id": "dee4c3a9b32e3e81",
+                    "name": "Camera 15",
+                    "channel": 1501,
+                    "enabled": true,
+                    "ip": "192.168.29.189"
+                },
+                {
+                    "id": "90f905ad026f4d7a",
+                    "name": "Camera 16",
+                    "channel": 1601,
+                    "enabled": true,
+                    "ip": "192.168.29.188"
+                }
+            ]
+        },
+        {
+            "id": "02ef69e2e4450fd6",
+            "name": "IND4",
+            "url": "http:\/\/sure2.fortiddns.com:94",
+            "username": "admin",
+            "password": "bcf123456",
+            "cameras": [
+                {
+                    "id": "e7e123dc3a92252b",
+                    "name": "Camera 1",
+                    "channel": 101,
+                    "enabled": true,
+                    "ip": "192.168.29.213"
+                },
+                {
+                    "id": "16c5c40031e0e08f",
+                    "name": "Camera 2",
+                    "channel": 201,
+                    "enabled": true,
+                    "ip": "192.168.29.193"
+                },
+                {
+                    "id": "d7bbb33003805944",
+                    "name": "Camera 3",
+                    "channel": 301,
+                    "enabled": true,
+                    "ip": "192.168.29.168"
+                },
+                {
+                    "id": "60b78ffbc0dabc9d",
+                    "name": "Camera 4",
+                    "channel": 401,
+                    "enabled": true,
+                    "ip": "192.168.29.212"
+                },
+                {
+                    "id": "1d40b68f9b989630",
+                    "name": "Camera 5",
+                    "channel": 501,
+                    "enabled": true,
+                    "ip": "192.168.29.216"
+                },
+                {
+                    "id": "17eb105c929e53db",
+                    "name": "Camera 6",
+                    "channel": 601,
+                    "enabled": true,
+                    "ip": "192.168.29.167"
+                },
+                {
+                    "id": "77f36133787fcc51",
+                    "name": "Camera 7",
+                    "channel": 701,
+                    "enabled": true,
+                    "ip": "192.168.29.181"
+                },
+                {
+                    "id": "c64605d1a3979d5d",
+                    "name": "Camera 8",
+                    "channel": 801,
+                    "enabled": true,
+                    "ip": "192.168.29.182"
+                },
+                {
+                    "id": "1df89c287cf26fa5",
+                    "name": "Camera 9",
+                    "channel": 901,
+                    "enabled": true,
+                    "ip": "192.168.29.183"
+                },
+                {
+                    "id": "8fcc43a18fc81eb3",
+                    "name": "Camera 10",
+                    "channel": 1001,
+                    "enabled": true,
+                    "ip": "192.168.29.184"
+                },
+                {
+                    "id": "2c6f1783288686ca",
+                    "name": "Camera 11",
+                    "channel": 1101,
+                    "enabled": true,
+                    "ip": "192.168.29.185"
+                },
+                {
+                    "id": "10647e09e7510a7f",
+                    "name": "Camera 12",
+                    "channel": 1201,
+                    "enabled": true,
+                    "ip": "192.168.29.186"
+                },
+                {
+                    "id": "33daf0f8601fedc8",
+                    "name": "Camera 13",
+                    "channel": 1301,
+                    "enabled": true,
+                    "ip": "192.168.29.187"
+                },
+                {
+                    "id": "8ec03da0dc579f22",
+                    "name": "Camera 14",
+                    "channel": 1401,
+                    "enabled": true,
+                    "ip": "192.168.29.140"
+                },
+                {
+                    "id": "8d35320a2d3c6e4b",
+                    "name": "Camera 15",
+                    "channel": 1501,
+                    "enabled": true,
+                    "ip": "192.168.29.141"
+                },
+                {
+                    "id": "42f1d61352cf8585",
+                    "name": "Camera 16",
+                    "channel": 1601,
+                    "enabled": true,
+                    "ip": "192.168.29.142"
+                }
+            ]
+        },
+        {
+            "id": "4a637393234dc16e",
+            "name": "IND5",
+            "url": "http:\/\/sure2.fortiddns.com:85",
+            "username": "admin",
+            "password": "bcf112233",
+            "cameras": [
+                {
+                    "id": "772f2494d34ce6a0",
+                    "name": "Camera 1",
+                    "channel": 101,
+                    "enabled": true,
+                    "ip": "192.168.29.242"
+                },
+                {
+                    "id": "cb066732711fddc7",
+                    "name": "Camera 2",
+                    "channel": 201,
+                    "enabled": true,
+                    "ip": "192.168.29.208"
+                },
+                {
+                    "id": "a75b8a656a65dcb6",
+                    "name": "Camera 3",
+                    "channel": 301,
+                    "enabled": true,
+                    "ip": "192.168.29.227"
+                },
+                {
+                    "id": "2bb3d4e7ba8ff7b6",
+                    "name": "Camera 4",
+                    "channel": 401,
+                    "enabled": true,
+                    "ip": "192.168.29.211"
+                },
+                {
+                    "id": "b111404cb99c5831",
+                    "name": "Camera 5",
+                    "channel": 501,
+                    "enabled": true,
+                    "ip": "192.168.29.217"
+                },
+                {
+                    "id": "d6d64b2c1eeddcb1",
+                    "name": "Camera 6",
+                    "channel": 601,
+                    "enabled": true,
+                    "ip": "192.168.29.220"
+                },
+                {
+                    "id": "8a1269ff35806e25",
+                    "name": "Camera 7",
+                    "channel": 701,
+                    "enabled": true,
+                    "ip": "192.168.29.221"
+                },
+                {
+                    "id": "2b3257c0e5293b07",
+                    "name": "Camera 9",
+                    "channel": 901,
+                    "enabled": true,
+                    "ip": "192.168.29.238"
+                },
+                {
+                    "id": "b8ebdda9595d6f45",
+                    "name": "Camera 10",
+                    "channel": 1001,
+                    "enabled": true,
+                    "ip": "192.168.29.244"
+                },
+                {
+                    "id": "94841b3cb5ec560d",
+                    "name": "Camera 11",
+                    "channel": 1101,
+                    "enabled": true,
+                    "ip": "192.168.29.245"
+                },
+                {
+                    "id": "f99e36c5ab7f0258",
+                    "name": "Camera 12",
+                    "channel": 1201,
+                    "enabled": true,
+                    "ip": "192.168.29.246"
+                },
+                {
+                    "id": "d2bd1d9ce5ebfc5a",
+                    "name": "Camera 13",
+                    "channel": 1301,
+                    "enabled": true,
+                    "ip": "192.168.29.247"
+                },
+                {
+                    "id": "7777f6144cedf61e",
+                    "name": "Camera 14",
+                    "channel": 1401,
+                    "enabled": true,
+                    "ip": "192.168.29.169"
+                },
+                {
+                    "id": "2f6286758587e8c3",
+                    "name": "Camera 15",
+                    "channel": 1501,
+                    "enabled": true,
+                    "ip": "192.168.29.176"
+                }
+            ]
+        }
+    ]
+}

@@ -1,0 +1,37 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(curl *)",
+      "Bash(Remove-Item \"C:\\\\xampp\\\\htdocs\\\\security camera manager\\\\map.php\" -Force)",
+      "Bash(Remove-Item \"C:\\\\xampp\\\\htdocs\\\\security camera manager\\\\save_map.php\" -Force)",
+      "Bash(Remove-Item \"C:\\\\xampp\\\\htdocs\\\\security camera manager\\\\config\\\\floors.json\" -Force -ErrorAction SilentlyContinue)",
+      "Bash(Remove-Item \"C:\\\\xampp\\\\htdocs\\\\security camera manager\\\\uploads\\\\floorplan.*\" -Force -ErrorAction SilentlyContinue)",
+      "Bash(Write-Output \"done\")",
+      "Bash(php -r ' *)",
+      "Bash(php *)",
+      "Bash(Get-Content *)",
+      "Bash(Rename-Item *)",
+      "PowerShell(Rename-Item *)",
+      "Bash(Get-ChildItem -Path \"C:\\\\xampp\\\\htdocs\\\\security camera manager\" -Recurse -File)",
+      "Bash(Select-Object -ExpandProperty FullName)",
+      "Bash(Sort-Object)",
+      "Bash(dir C:\\\\xampp\\\\htdocs\\\\security camera manager *)",
+      "WebSearch",
+      "PowerShell(winget install *)",
+      "PowerShell(cloudflared tunnel *)",
+      "Bash(New-Item -ItemType Directory -Force \"C:\\\\xampp\\\\htdocs\\\\security camera manager\\\\snapshots\\\\watchlist_ref\")",
+      "Bash(Out-Null)",
+      "Bash(New-Item -ItemType Directory -Force \"C:\\\\xampp\\\\htdocs\\\\security camera manager\\\\snapshots\\\\watchlist_events\")",
+      "Bash(nDeny from *)",
+      "Bash(Set-Content -Path \"C:\\\\xampp\\\\htdocs\\\\security camera manager\\\\snapshots\\\\watchlist_ref\\\\.htaccess\" -Value \"Options -Indexes`nDeny from all`n\" -Encoding utf8)",
+      "Bash('n -Encoding utf8 *)",
+      "Bash(Set-Content -Path 'C:\\\\xampp\\\\htdocs\\\\security camera manager\\\\snapshots\\\\watchlist_events\\\\.htaccess' -Value 'Options -Indexes__CMDSUB_OUTPUT__')",
+      "PowerShell(New-Item *)",
+      "PowerShell(& \"C:\\\\xampp\\\\php\\\\php.exe\" --version 2>&1 | Select-Object -First 1)",
+      "Skill(code-review)",
+      "PowerShell(& \"C:\\\\xampp\\\\php\\\\php.exe\" -l \"C:\\\\xampp\\\\htdocs\\\\security camera manager\\\\watchlist.php\")",
+      "PowerShell(& \"C:\\\\xampp\\\\php\\\\php.exe\" -l \"C:\\\\xampp\\\\htdocs\\\\security camera manager\\\\watchlist_check.php\")",
+      "PowerShell(netstat *)"
+    ]
+  }
+}
