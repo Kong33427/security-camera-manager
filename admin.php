@@ -122,12 +122,20 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $message = 'Camera deleted.';
 
         } elseif ($action === 'add_cameras_bulk') {
-            $rid        = $_POST['rec_id']      ?? '';
-            $newCameras = json_decode($_POST['cameras_json'] ?? '[]', true);
+            $rid          = $_POST['rec_id']      ?? '';
+            $newCameras   = json_decode($_POST['cameras_json'] ?? '[]', true);
+            $removeIds    = json_decode($_POST['remove_ids_json'] ?? '[]', true);
             if (!is_array($newCameras)) $newCameras = [];
-            $added = 0;
+            if (!is_array($removeIds))  $removeIds  = [];
+            $added   = 0;
+            $removed = 0;
             foreach ($config['recorders'] as &$r) {
                 if ($r['id'] !== $rid) continue;
+                if (!empty($removeIds)) {
+                    $before = count($r['cameras']);
+                    $r['cameras'] = array_values(array_filter($r['cameras'], function($c) use ($removeIds) { return !in_array($c['id'], $removeIds); }));
+                    $removed = $before - count($r['cameras']);
+                }
                 $existingChannels = array_column($r['cameras'], 'channel');
                 foreach ($newCameras as $nc) {
                     $ch = (int)$nc['channel'];
@@ -148,7 +156,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             }
             unset($r);
             saveCameras($config);
-            $message = $added . ' camera(s) added.';
+            $parts = [];
+            if ($added)   $parts[] = $added . ' camera(s) added';
+            if ($removed) $parts[] = $removed . ' camera(s) removed';
+            $message = $parts ? implode(', ', $parts) . '.' : 'No changes made.';
 
         } elseif ($action === 'add_user') {
             $uname = trim($_POST['new_username'] ?? '');
@@ -330,6 +341,7 @@ $csrf = csrfToken();
         </div>
 
         <!-- Camera List -->
+        <?php $camNameCounts = array_count_values(array_column($rec['cameras'] ?? [], 'name')); ?>
         <div class="camera-list">
             <?php if (empty($rec['cameras'])): ?>
                 <p class="muted" style="padding:8px 0">No cameras on this recorder yet.</p>
@@ -339,9 +351,14 @@ $csrf = csrfToken();
                 <div class="cam-row-info">
                     <span class="cam-dot <?= $cam['enabled'] ? 'dot-on' : 'dot-off' ?>"></span>
                     <strong><?= htmlspecialchars($cam['name']) ?></strong>
+                    <?php if ($camNameCounts[$cam['name']] > 1): ?>
+                        <span class="muted" style="color:#ff9800" title="Another camera on this recorder has the same name">⚠ duplicate name</span>
+                    <?php endif; ?>
                     <span class="muted">Channel <?= $cam['channel'] ?></span>
                 </div>
                 <div class="cam-row-actions">
+                    <button class="btn btn-outline btn-xs" onclick="capturePreview('<?= $rec['id'] ?>', '<?= $cam['id'] ?>', this)" title="Grab a current snapshot and save it as this camera's reference preview image">Preview</button>
+                    <span class="cam-preview-status muted" style="font-size:11px"></span>
                     <button class="btn btn-ghost btn-xs" onclick="toggleEdit('edit-cam-<?= $cam['id'] ?>')">Edit</button>
                     <form method="post" style="display:inline">
                         <input type="hidden" name="csrf" value="<?= $csrf ?>">
@@ -540,7 +557,7 @@ $csrf = csrfToken();
         </div>
         <div class="modal-foot">
             <span id="discoverCount" class="muted"></span>
-            <button class="btn btn-primary btn-sm" id="discoverAddBtn" onclick="addDiscovered()" style="display:none">Add Selected</button>
+            <button class="btn btn-primary btn-sm" id="discoverAddBtn" onclick="applyDiscoverChanges()" style="display:none">Apply Changes</button>
         </div>
     </div>
 </div>
@@ -573,10 +590,36 @@ $csrf = csrfToken();
     <input type="hidden" name="action" value="add_cameras_bulk">
     <input type="hidden" name="rec_id" id="bulkRecId">
     <input type="hidden" name="cameras_json" id="bulkCamerasJson">
+    <input type="hidden" name="remove_ids_json" id="bulkRemoveIdsJson">
 </form>
 
 <script>
 var discoverRecId = null;
+
+function capturePreview(recId, camId, btn) {
+    var statusEl = btn.parentElement.querySelector('.cam-preview-status');
+    btn.disabled = true;
+    btn.textContent = '…';
+    statusEl.textContent = '';
+    fetch('camera_preview_set.php', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: 'csrf=<?= urlencode($csrf) ?>&rec_id=' + encodeURIComponent(recId) + '&cam_id=' + encodeURIComponent(camId)
+    })
+        .then(function(r) { return r.json(); })
+        .then(function(d) {
+            statusEl.textContent = d.ok ? '✓ Saved' : '✗ ' + (d.error || 'Failed');
+            statusEl.style.color = d.ok ? 'var(--accent)' : 'var(--danger)';
+        })
+        .catch(function() {
+            statusEl.textContent = '✗ Network error';
+            statusEl.style.color = 'var(--danger)';
+        })
+        .finally(function() {
+            btn.disabled = false;
+            btn.textContent = 'Preview';
+        });
+}
 
 function toggleEdit(id) {
     document.getElementById(id).classList.toggle('hidden');
@@ -620,26 +663,56 @@ function discoverCameras(recId, btn) {
                 document.getElementById('discoverBody').innerHTML = '<p style="color:#ff4444;padding:10px">✗ ' + data.message + '</p>';
                 return;
             }
-            var html = '<div class="discover-list">';
-            html += '<label class="discover-item" style="display:flex;align-items:center;gap:10px;padding:8px;border-bottom:1px solid #1c1c30;font-weight:600;color:#888">';
-            html += '<input type="checkbox" id="selectAll" onchange="toggleAll(this)"> Select all</label>';
-            for (var i = 0; i < data.channels.length; i++) {
-                var ch = data.channels[i];
-                var disabled = ch.already_added ? 'disabled' : '';
-                var checked  = ch.already_added ? '' : 'checked';
-                var note     = ch.already_added ? ' <span style="color:#555;font-size:11px">(already added)</span>' : '';
-                html += '<label class="discover-item" style="display:flex;align-items:center;gap:10px;padding:10px;border-bottom:1px solid #1c1c30;cursor:pointer">';
-                html += '<input type="checkbox" class="cam-check" ' + checked + ' ' + disabled + ' data-name="' + ch.name.replace(/"/g, '&quot;') + '" data-channel="' + ch.channel + '" data-ip="' + (ch.ip || '') + '">';
-                html += '<span style="flex:1">' + ch.name + note + '</span>';
-                html += '<span style="color:#555;font-size:11px;font-family:monospace">' + (ch.ip ? ch.ip + ' · ' : '') + 'ch ' + ch.channel + '</span>';
-                html += '</label>';
+            var html = '';
+            var newChannels = data.channels.filter(function(ch) { return !ch.already_added; });
+            var existing     = data.existing || [];
+            var missing      = existing.filter(function(c) { return !c.found; });
+
+            if (newChannels.length) {
+                html += '<div class="discover-list">';
+                html += '<label class="discover-item" style="display:flex;align-items:center;gap:10px;padding:8px;border-bottom:1px solid #1c1c30;font-weight:600;color:#888">';
+                html += '<input type="checkbox" id="selectAll" onchange="toggleAll(this)"> New cameras found — select to add</label>';
+                for (var i = 0; i < newChannels.length; i++) {
+                    var ch = newChannels[i];
+                    html += '<label class="discover-item" style="display:flex;align-items:center;gap:10px;padding:10px;border-bottom:1px solid #1c1c30;cursor:pointer">';
+                    html += '<input type="checkbox" class="cam-check-add" checked data-name="' + ch.name.replace(/"/g, '&quot;') + '" data-channel="' + ch.channel + '" data-ip="' + (ch.ip || '') + '">';
+                    html += '<span style="flex:1">' + ch.name + '</span>';
+                    html += '<span style="color:#555;font-size:11px;font-family:monospace">' + (ch.ip ? ch.ip + ' · ' : '') + 'ch ' + ch.channel + '</span>';
+                    html += '</label>';
+                }
+                html += '</div>';
             }
-            html += '</div>';
+
+            if (existing.length) {
+                html += '<div class="discover-list" style="margin-top:' + (newChannels.length ? '16px' : '0') + '">';
+                html += '<div style="padding:8px;font-weight:600;color:#888;border-bottom:1px solid #1c1c30">Cameras in your list</div>';
+                for (var j = 0; j < existing.length; j++) {
+                    var c = existing[j];
+                    html += '<label class="discover-item" style="display:flex;align-items:center;gap:10px;padding:10px;border-bottom:1px solid #1c1c30;cursor:pointer">';
+                    if (c.found) {
+                        html += '<input type="checkbox" disabled>';
+                        html += '<span style="flex:1">' + c.name + '</span>';
+                        html += '<span style="color:#00c853;font-size:11px">✓ Found</span>';
+                    } else {
+                        html += '<input type="checkbox" class="cam-check-remove" data-id="' + c.id + '">';
+                        html += '<span style="flex:1">' + c.name + '</span>';
+                        html += '<span style="color:#ff9800;font-size:11px">⚠ Not found — check to remove</span>';
+                    }
+                    html += '</label>';
+                }
+                html += '</div>';
+            }
+
+            if (!newChannels.length && !existing.length) {
+                html = '<p class="muted" style="text-align:center;padding:20px">No cameras found on this recorder.</p>';
+            }
+
             document.getElementById('discoverBody').innerHTML = html;
-            document.getElementById('selectAll').checked = true;
+            var selectAll = document.getElementById('selectAll');
+            if (selectAll) selectAll.checked = true;
             updateDiscoverCount();
-            document.getElementById('discoverAddBtn').style.display = '';
-            document.querySelectorAll('.cam-check').forEach(function(cb) {
+            document.getElementById('discoverAddBtn').style.display = (newChannels.length || missing.length) ? '' : 'none';
+            document.querySelectorAll('.cam-check-add, .cam-check-remove').forEach(function(cb) {
                 cb.addEventListener('change', updateDiscoverCount);
             });
         })
@@ -650,25 +723,34 @@ function discoverCameras(recId, btn) {
 }
 
 function toggleAll(master) {
-    document.querySelectorAll('.cam-check:not(:disabled)').forEach(function(cb) {
+    document.querySelectorAll('.cam-check-add').forEach(function(cb) {
         cb.checked = master.checked;
     });
     updateDiscoverCount();
 }
 
 function updateDiscoverCount() {
-    var checked = document.querySelectorAll('.cam-check:checked').length;
-    document.getElementById('discoverCount').textContent = checked + ' selected';
+    var adding   = document.querySelectorAll('.cam-check-add:checked').length;
+    var removing = document.querySelectorAll('.cam-check-remove:checked').length;
+    var parts = [];
+    if (adding)   parts.push(adding + ' to add');
+    if (removing) parts.push(removing + ' to remove');
+    document.getElementById('discoverCount').textContent = parts.join(', ');
 }
 
-function addDiscovered() {
+function applyDiscoverChanges() {
     var cameras = [];
-    document.querySelectorAll('.cam-check:checked').forEach(function(cb) {
+    document.querySelectorAll('.cam-check-add:checked').forEach(function(cb) {
         cameras.push({ name: cb.dataset.name, channel: parseInt(cb.dataset.channel), ip: cb.dataset.ip || '' });
     });
-    if (cameras.length === 0) { alert('No cameras selected.'); return; }
+    var removeIds = [];
+    document.querySelectorAll('.cam-check-remove:checked').forEach(function(cb) {
+        removeIds.push(cb.dataset.id);
+    });
+    if (cameras.length === 0 && removeIds.length === 0) { alert('Nothing selected to add or remove.'); return; }
     document.getElementById('bulkRecId').value = discoverRecId;
     document.getElementById('bulkCamerasJson').value = JSON.stringify(cameras);
+    document.getElementById('bulkRemoveIdsJson').value = JSON.stringify(removeIds);
     document.getElementById('bulkAddForm').submit();
 }
 

@@ -62,6 +62,20 @@ if (empty($channels)) {
     }
 }
 
+// Guard against the recorder itself reporting the same default name (e.g.
+// factory default "Camera 01") for more than one channel — that duplicate
+// would otherwise get written straight into cameras.json. Fall back to a
+// synthesized per-channel name for any name seen more than once.
+if (!empty($channels)) {
+    $nameCounts = array_count_values(array_column($channels, 'name'));
+    foreach ($channels as &$ch) {
+        if ($nameCounts[$ch['name']] > 1) {
+            $ch['name'] = 'Camera ' . $ch['id'];
+        }
+    }
+    unset($ch);
+}
+
 // 3) Fallback: probe channels 101–1601 with snapshot requests
 if (empty($channels)) {
     for ($i = 1; $i <= 16; $i++) {
@@ -81,17 +95,25 @@ if (empty($channels)) {
     }
 }
 
-// Mark cameras already added to this recorder
-$existing = [];
-foreach ($config['recorders'] as $r) {
-    if ($r['id'] === $recId) {
-        foreach ($r['cameras'] ?? [] as $c) { $existing[] = (int)$c['channel']; }
-        break;
-    }
-}
+// Mark cameras already added to this recorder, and check which of those
+// still show up in the fresh scan (so stale/removed cameras can be flagged).
+$existingCams      = $rec['cameras'] ?? [];
+$existingChannels  = array_column($existingCams, 'channel');
+$discoveredChannels = array_column($channels, 'channel');
+
 foreach ($channels as &$ch) {
-    $ch['already_added'] = in_array($ch['channel'], $existing);
+    $ch['already_added'] = in_array($ch['channel'], $existingChannels);
 }
 unset($ch);
 
-echo json_encode(['ok' => true, 'channels' => $channels]);
+$existingOut = [];
+foreach ($existingCams as $c) {
+    $existingOut[] = [
+        'id'      => $c['id'],
+        'name'    => $c['name'],
+        'channel' => (int)$c['channel'],
+        'found'   => in_array((int)$c['channel'], $discoveredChannels),
+    ];
+}
+
+echo json_encode(['ok' => true, 'channels' => $channels, 'existing' => $existingOut]);

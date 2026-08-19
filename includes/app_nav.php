@@ -25,6 +25,12 @@
             Car Camera
         </a>
         <?php endif; ?>
+        <?php if (hasPermission('solar_cell')): ?>
+        <a href="solar.php" class="main-tab <?= ($mainTab ?? '') === 'solar' ? 'active' : '' ?>">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+            Solar
+        </a>
+        <?php endif; ?>
         <?php if (isAdmin()): ?>
         <a href="admin.php" class="main-tab <?= ($mainTab ?? '') === 'admin' ? 'active' : '' ?>">
             <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
@@ -65,12 +71,18 @@
         <a href="watchlist_log.php" class="sub-tab <?= $st === 'watchlist-log' ? 'active' : '' ?>">Watchlist Log<span class="nav-badge" id="wlLogBadge"<?= $_wlBadge < 1 ? ' style="display:none"' : '' ?>><?= min($_wlBadge, 99) ?></span></a>
         <a href="sec_report.php"    class="sub-tab <?= $st === 'sec-report'    ? 'active' : '' ?>">Report</a>
     <?php elseif ($mt === 'car'): ?>
-        <a href="car_camera.php"  class="sub-tab <?= $st === 'overview'      ? 'active' : '' ?>">Overview</a>
-        <a href="car_capture.php" class="sub-tab <?= $st === 'car-snapshots' ? 'active' : '' ?>">Snapshots</a>
-        <a href="car_log.php"     class="sub-tab <?= $st === 'car-log'       ? 'active' : '' ?>">Offline Log</a>
-        <a href="car_report.php"  class="sub-tab <?= $st === 'car-report'    ? 'active' : '' ?>">Report</a>
+        <a href="car_camera.php"     class="sub-tab <?= $st === 'overview'      ? 'active' : '' ?>">Overview</a>
+        <a href="car_capture.php"    class="sub-tab <?= $st === 'car-snapshots' ? 'active' : '' ?>">Snapshots</a>
+        <a href="car_log.php"        class="sub-tab <?= $st === 'car-log'       ? 'active' : '' ?>">Offline Log</a>
+        <a href="car_rec_health.php" class="sub-tab <?= $st === 'rec-health'    ? 'active' : '' ?>">Rec. Health</a>
+        <a href="car_report.php"     class="sub-tab <?= $st === 'car-report'    ? 'active' : '' ?>">Report</a>
+        <a href="car_debug.php"      class="sub-tab <?= $st === 'debug'         ? 'active' : '' ?>">Debug</a>
+    <?php elseif ($mt === 'solar'): ?>
+        <a href="solar.php" class="sub-tab <?= $st === 'access-check' ? 'active' : '' ?>">Access Check</a>
+        <a href="solar_events.php" class="sub-tab <?= $st === 'events' ? 'active' : '' ?>">Ongoing Issues</a>
     <?php elseif ($mt === 'admin'): ?>
         <a href="admin.php"         class="sub-tab <?= $st === 'cameras'   ? 'active' : '' ?>">Cameras</a>
+        <a href="car_admin.php"     class="sub-tab <?= $st === 'car-cameras' ? 'active' : '' ?>">Car Cameras</a>
         <a href="users.php"         class="sub-tab <?= $st === 'users'     ? 'active' : '' ?>">Users</a>
         <a href="line_admin.php"    class="sub-tab <?= $st === 'line'      ? 'active' : '' ?>">LINE</a>
         <a href="login_log.php"     class="sub-tab <?= $st === 'login-log' ? 'active' : '' ?>">Login Log</a>

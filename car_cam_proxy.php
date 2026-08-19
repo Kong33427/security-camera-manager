@@ -5,29 +5,7 @@ session_write_close();
 @ini_set('display_errors', '0');
 set_time_limit(60);
 
-define('CAR_HOST', 'http://101.109.240.50:88');
-define('CAR_USER', 'admin');
-define('CAR_PASS', 'Thep.625');
-
-define('CAR_DEVICES', [
-    '1ฒท-5994'   => '0130506',
-    '2ฒง-6109'   => '617000140443',
-    '2ฒน-8625'   => '117000040666',
-    '2ฒฌ-9096'   => '717000090608',
-    '3ฒฆ-8568'   => '117000040694',
-    '81-7892'     => '0250352',
-    '81-8841'     => '117000040669',
-    '81-9140'     => '0130552',
-    '81-9298'     => '0200404',
-    '82-3312'     => '418000180624',
-    '82-3939'     => '117000040668',
-    '82-4625'     => '418000180623',
-    '88-5987'     => '717000090609',
-    '88-8100'     => '117000060246',
-    '89-1116'     => '0130577',
-    'นข-1723'     => '618000150938',
-    'ฒภ-1735'     => '717000090606',
-]);
+require_once __DIR__ . '/includes/car_devices.php';
 
 header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store');
@@ -113,7 +91,8 @@ foreach (CAR_DEVICES as $plate => $did) {
     $isOnline = ($s['ol'] ?? 0) === 1;
     $info     = $infoMap[$did] ?? null;
 
-    $cc       = min(4, max(1, intval($info['ChanNum'] ?? 4)));
+    $resolved = carResolveChannelCount($plate, isset($info['ChanNum']) ? intval($info['ChanNum']) : null);
+    $cc       = $resolved['count'];
     $record   = intval($info['Record']    ?? 0);
     $lost     = intval($info['VideoLost'] ?? 0);
 
@@ -133,11 +112,12 @@ foreach (CAR_DEVICES as $plate => $did) {
     }
 
     $cars[] = [
-        'plate'    => $plate,
-        'devIdno'  => $did,
-        'online'   => $isOnline,
-        'channels' => $channels,
-        'repair'   => !empty($repairFlags[$plate]),
+        'plate'          => $plate,
+        'devIdno'        => $did,
+        'online'         => $isOnline,
+        'channels'       => $channels,
+        'repair'         => !empty($repairFlags[$plate]),
+        'channel_source' => $resolved['source'],
     ];
 }
 
@@ -157,6 +137,25 @@ $now       = date('Y-m-d H:i:s');
 
 foreach ($cars as $car) {
     $plate = $car['plate'];
+
+    // Track device-level online/offline (the GPS unit's 'ol' flag itself)
+    $devKey        = $plate . '|DEVICE';
+    $prevDev       = $prevCache[$devKey] ?? null;
+    $prevDevOnline = $prevDev['online'] ?? null;
+    $newCache[$devKey] = ['online' => $car['online'], 'checked' => $now];
+    if ($car['online']) {
+        if ($prevDevOnline === false) {
+            $since = $prevDev['offline_since'] ?? null;
+            $patchKeys['offline|' . $devKey] = $since ? max(0, time() - strtotime($since)) : null;
+        }
+    } else {
+        $newCache[$devKey]['offline_since'] = ($prevDevOnline === false && isset($prevDev['offline_since']))
+            ? $prevDev['offline_since'] : $now;
+        if ($prevDevOnline !== null && $prevDevOnline !== false) {
+            $newLost[] = ['time' => $now, 'plate' => $plate, 'channel' => 'DEVICE', 'event' => 'offline', 'duration' => null];
+        }
+    }
+
     foreach ($car['channels'] as $ch) {
         $key        = $plate . '|' . $ch['name'];
         $status     = $ch['status'];
@@ -172,8 +171,23 @@ foreach ($cars as $car) {
                 $newLost[] = ['time' => $now, 'plate' => $plate, 'channel' => $ch['name'], 'event' => 'lost', 'duration' => null];
             }
         } elseif ($prevStatus === 'lost') {
-            $lostSince       = $prev['lost_since'] ?? null;
-            $patchKeys[$key] = $lostSince ? max(0, time() - strtotime($lostSince)) : null;
+            $lostSince = $prev['lost_since'] ?? null;
+            $patchKeys['lost|' . $key] = $lostSince ? max(0, time() - strtotime($lostSince)) : null;
+        }
+
+        // Track not_recording: vehicle online but camera not recording
+        if ($status === 'online') {
+            if ($prevStatus !== 'online') {
+                $newCache[$key]['not_rec_since'] = $now;
+                if ($prevStatus !== null) {
+                    $newLost[] = ['time' => $now, 'plate' => $plate, 'channel' => $ch['name'], 'event' => 'not_recording', 'duration' => null];
+                }
+            } else {
+                $newCache[$key]['not_rec_since'] = $prev['not_rec_since'] ?? $now;
+            }
+        } elseif ($prevStatus === 'online') {
+            $nr = $prev['not_rec_since'] ?? null;
+            $patchKeys['not_recording|' . $key] = $nr ? max(0, time() - strtotime($nr)) : null;
         }
     }
 }
@@ -184,10 +198,10 @@ if ($patchKeys || $newLost) {
     $log = file_exists($logFile) ? (json_decode(file_get_contents($logFile), true) ?: []) : [];
     $remaining = $patchKeys;
     for ($i = count($log) - 1; $i >= 0 && $remaining; $i--) {
-        $k = ($log[$i]['plate'] ?? '') . '|' . ($log[$i]['channel'] ?? '');
-        if (isset($remaining[$k]) && $log[$i]['event'] === 'lost' && $log[$i]['duration'] === null) {
-            $log[$i]['duration'] = $remaining[$k];
-            unset($remaining[$k]);
+        $evKey = ($log[$i]['event'] ?? '') . '|' . ($log[$i]['plate'] ?? '') . '|' . ($log[$i]['channel'] ?? '');
+        if (isset($remaining[$evKey]) && $log[$i]['duration'] === null) {
+            $log[$i]['duration'] = $remaining[$evKey];
+            unset($remaining[$evKey]);
         }
     }
     foreach ($newLost as $entry) $log[] = $entry;

@@ -113,8 +113,8 @@
                     "ip": "192.168.52.98"
                 },
                 {
-                    "id": "daf79c32d3900901",
-                    "name": "Camera 16",
+                    "id": "d3cdd8c2018343ab",
+                    "name": "IP Camera16",
                     "channel": 1601,
                     "enabled": true,
                     "ip": "192.168.52.246"
@@ -830,20 +830,6 @@
                     "channel": 1401,
                     "enabled": true,
                     "ip": "192.168.29.190"
-                },
-                {
-                    "id": "dee4c3a9b32e3e81",
-                    "name": "Camera 15",
-                    "channel": 1501,
-                    "enabled": true,
-                    "ip": "192.168.29.189"
-                },
-                {
-                    "id": "90f905ad026f4d7a",
-                    "name": "Camera 16",
-                    "channel": 1601,
-                    "enabled": true,
-                    "ip": "192.168.29.188"
                 }
             ]
         },
@@ -1072,6 +1058,20 @@
                     "channel": 1501,
                     "enabled": true,
                     "ip": "192.168.29.176"
+                },
+                {
+                    "id": "98441af4ffebc719",
+                    "name": "Camera 8",
+                    "channel": 801,
+                    "enabled": true,
+                    "ip": "192.168.29.237"
+                },
+                {
+                    "id": "6664de94fc8da6bf",
+                    "name": "Camera 16",
+                    "channel": 1601,
+                    "enabled": true,
+                    "ip": "192.168.29.170"
                 }
             ]
         }

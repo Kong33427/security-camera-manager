@@ -127,6 +127,10 @@ $nvrTimes    = fetchNvrTimes($activeRecs);
                 <div class="status-card-top">
                     <span class="cam-status loading" id="status-<?= htmlspecialchars($cam['id']) ?>"></span>
                     <span class="status-card-name"><?= htmlspecialchars($cam['name']) ?></span>
+                    <button class="watch-btn" title="View saved preview image"
+                        onclick="event.stopPropagation(); openPreviewImg(<?= htmlspecialchars(json_encode($cam['id'])) ?>, <?= htmlspecialchars(json_encode($cam['name'])) ?>)">
+                        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+                    </button>
                     <button class="watch-btn" title="Add to watchlist"
                         onclick="event.stopPropagation(); toggleWatchlist(<?= htmlspecialchars(json_encode($cam['id'])) ?>)">
                         <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
@@ -157,6 +161,18 @@ $nvrTimes    = fetchNvrTimes($activeRecs);
         <div class="modal-foot">
             <a id="pingIpLabel" href="#" target="_blank" rel="noopener" style="font-family:var(--mono);font-size:12px;color:var(--text-dim)"></a>
             <button class="btn btn-outline btn-sm" id="pingAgainBtn" onclick="runPing()" style="display:none">Ping again</button>
+        </div>
+    </div>
+</div>
+
+<!-- Preview Image Modal -->
+<div id="previewImgModal" class="modal" onclick="closePreviewImg()">
+    <div class="modal-box" onclick="event.stopPropagation()" style="max-width:720px">
+        <div class="modal-head">
+            <span id="previewImgTitle">Preview Image</span>
+            <button class="modal-close" onclick="closePreviewImg()">✕</button>
+        </div>
+        <div class="modal-body" id="previewImgBody" style="padding:20px;text-align:center">
         </div>
     </div>
 </div>
@@ -197,6 +213,30 @@ function setIpLabel(text, url) {
 
 function closePing() {
     document.getElementById('pingModal').classList.remove('active');
+}
+
+function openPreviewImg(camId, name) {
+    document.getElementById('previewImgTitle').textContent = name;
+    var body = document.getElementById('previewImgBody');
+    body.innerHTML = '<p class="muted" style="padding:20px">Loading…</p>';
+    document.getElementById('previewImgModal').classList.add('active');
+
+    var img = new Image();
+    img.onload = function() {
+        img.style.maxWidth  = '100%';
+        img.style.maxHeight = '70vh';
+        img.style.borderRadius = 'var(--radius)';
+        body.innerHTML = '';
+        body.appendChild(img);
+    };
+    img.onerror = function() {
+        body.innerHTML = '<p style="color:var(--text-dim);padding:20px">No preview image saved yet for this camera.<br><small>Set one from Admin → Cameras → Preview.</small></p>';
+    };
+    img.src = 'snapshots/previews/' + encodeURIComponent(camId) + '.jpg?t=' + Date.now();
+}
+
+function closePreviewImg() {
+    document.getElementById('previewImgModal').classList.remove('active');
 }
 
 function runPing() {

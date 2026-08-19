@@ -9,6 +9,7 @@ if (!in_array($type, ['security', 'car'], true)) {
 }
 
 require_once __DIR__ . '/includes/config.php';
+require_once __DIR__ . '/includes/car_devices.php';
 
 if ($type === 'security') {
     runSecurityMonitor();
@@ -132,7 +133,7 @@ function runSecurityMonitor(): void
         foreach ($patchIds as $id => $dur) echo "[$now] RECOVERED: camera $id after {$dur}s\n";
     }
 
-    $online = count(array_filter($newCache, fn($c) => $c['online']));
+    $online = count(array_filter($newCache, function($c) { return $c['online']; }));
     echo "[$now] Security: $online/" . count($allCams) . " cameras online.\n";
 }
 
@@ -140,26 +141,12 @@ function runSecurityMonitor(): void
 
 function runCarMonitor(): void
 {
-    $CAR_HOST = 'http://101.109.240.50:88';
-    $CAR_USER = 'admin';
-    $CAR_PASS = 'Thep.625';
-    $DEVICES  = [
-        '1ฒท-5994' => '0130506',    '2ฒง-6109' => '617000140443',
-        '2ฒน-8625' => '117000040666', '2ฒฌ-9096' => '717000090608',
-        '3ฒฆ-8568' => '117000040694', '81-7892'   => '0250352',
-        '81-8841'   => '117000040669', '81-9140'   => '0130552',
-        '81-9298'   => '0200404',     '82-3312'   => '418000180624',
-        '82-3939'   => '117000040668', '82-4625'   => '418000180623',
-        '88-5987'   => '717000090609', '88-8100'   => '117000060246',
-        '89-1116'   => '0130577',     'นข-1723'   => '618000150938',
-        'ฒภ-1735'   => '717000090606',
-    ];
-
     $LOG_FILE   = CONFIG_DIR . 'car_status_log.json';
     $CACHE_FILE = CONFIG_DIR . 'car_status_cache.json';
+    $overrides  = carChannelOverrides();
 
-    $carGet = function(string $path) use ($CAR_HOST): ?array {
-        $ch = curl_init($CAR_HOST . $path);
+    $carGet = function(string $path): ?array {
+        $ch = curl_init(CAR_HOST . $path);
         curl_setopt_array($ch, [CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 10,
                                 CURLOPT_FOLLOWLOCATION => true, CURLOPT_USERAGENT => 'Mozilla/5.0']);
         $body = curl_exec($ch);
@@ -167,25 +154,25 @@ function runCarMonitor(): void
         return ($body !== false && $body !== '') ? json_decode($body, true) : null;
     };
 
-    $login = $carGet('/StandardApiAction_login.action?account=' . urlencode($CAR_USER) . '&password=' . urlencode($CAR_PASS));
+    $login = $carGet('/StandardApiAction_login.action?account=' . urlencode(CAR_USER) . '&password=' . urlencode(CAR_PASS));
     if (!$login || ($login['result'] ?? -1) !== 0 || empty($login['jsession'])) {
-        echo "Cannot connect to car DVR at $CAR_HOST\n"; return;
+        echo 'Cannot connect to car DVR at ' . CAR_HOST . "\n"; return;
     }
     $jsession = $login['jsession'];
 
-    $allDevIds  = array_values($DEVICES);
+    $allDevIds  = array_values(CAR_DEVICES);
     $statusData = $carGet('/StandardApiAction_getDeviceStatus.action?jsession=' . urlencode($jsession) . '&devIdno=' . urlencode(implode(',', $allDevIds)) . '&driver=0');
     $statusMap  = [];
     foreach ($statusData['status'] ?? [] as $s) $statusMap[$s['id']] = $s;
 
     $infoMap   = [];
-    $onlineIds = array_filter($allDevIds, fn($did) => ($statusMap[$did]['ol'] ?? 0) === 1);
+    $onlineIds = array_filter($allDevIds, function($did) use ($statusMap) { return ($statusMap[$did]['ol'] ?? 0) === 1; });
 
     if ($onlineIds) {
         $mh = curl_multi_init();
         $handles = [];
         foreach ($onlineIds as $did) {
-            $ch = curl_init($CAR_HOST . '/StandardApiAction_getLoadDeviceInfo.action?jsession=' . urlencode($jsession) . '&devIdno=' . urlencode($did));
+            $ch = curl_init(CAR_HOST . '/StandardApiAction_getLoadDeviceInfo.action?jsession=' . urlencode($jsession) . '&devIdno=' . urlencode($did));
             curl_setopt_array($ch, [CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 10,
                                     CURLOPT_FOLLOWLOCATION => true, CURLOPT_USERAGENT => 'Mozilla/5.0']);
             curl_multi_add_handle($mh, $ch);
@@ -205,11 +192,11 @@ function runCarMonitor(): void
     }
 
     $cars = [];
-    foreach ($DEVICES as $plate => $did) {
+    foreach (CAR_DEVICES as $plate => $did) {
         $s        = $statusMap[$did] ?? null;
         $isOnline = ($s['ol'] ?? 0) === 1;
         $info     = $infoMap[$did] ?? null;
-        $cc       = min(4, max(1, intval($info['ChanNum'] ?? 4)));
+        $cc       = carResolveChannelCount($plate, isset($info['ChanNum']) ? intval($info['ChanNum']) : null, $overrides)['count'];
         $record   = intval($info['Record'] ?? 0);
         $lost     = intval($info['VideoLost'] ?? 0);
         $channels = [];
@@ -232,6 +219,26 @@ function runCarMonitor(): void
 
     foreach ($cars as $car) {
         $plate = $car['plate'];
+
+        // Track device-level online/offline (the GPS unit's 'ol' flag itself)
+        $devKey        = $plate . '|DEVICE';
+        $prevDev       = $prevCache[$devKey] ?? null;
+        $prevDevOnline = $prevDev['online'] ?? null;
+        $newCache[$devKey] = ['online' => $car['online'], 'checked' => $now];
+        if ($car['online']) {
+            if ($prevDevOnline === false) {
+                $since = $prevDev['offline_since'] ?? null;
+                $patchKeys['offline|' . $devKey] = $since ? max(0, time() - strtotime($since)) : null;
+            }
+        } else {
+            $newCache[$devKey]['offline_since'] = ($prevDevOnline === false && isset($prevDev['offline_since']))
+                ? $prevDev['offline_since'] : $now;
+            if ($prevDevOnline !== null && $prevDevOnline !== false) {
+                $newLost[] = ['time' => $now, 'plate' => $plate, 'channel' => 'DEVICE', 'event' => 'offline', 'duration' => null];
+                echo "[$now] VEHICLE OFFLINE: $plate\n";
+            }
+        }
+
         foreach ($car['channels'] as $ch) {
             $key        = $plate . '|' . $ch['name'];
             $status     = $ch['status'];
@@ -245,9 +252,25 @@ function runCarMonitor(): void
                     echo "[$now] LOST: $plate {$ch['name']}\n";
                 }
             } elseif ($prevStatus === 'lost') {
-                $lostSince       = $prev['lost_since'] ?? null;
-                $patchKeys[$key] = $lostSince ? max(0, time() - strtotime($lostSince)) : null;
+                $lostSince = $prev['lost_since'] ?? null;
+                $patchKeys['lost|' . $key] = $lostSince ? max(0, time() - strtotime($lostSince)) : null;
                 echo "[$now] RECOVERED: $plate {$ch['name']}\n";
+            }
+
+            // Track not_recording: vehicle online but camera not recording
+            if ($status === 'online') {
+                if ($prevStatus !== 'online') {
+                    $newCache[$key]['not_rec_since'] = $now;
+                    if ($prevStatus !== null) {
+                        $newLost[] = ['time' => $now, 'plate' => $plate, 'channel' => $ch['name'], 'event' => 'not_recording', 'duration' => null];
+                        echo "[$now] NOT RECORDING: $plate {$ch['name']}\n";
+                    }
+                } else {
+                    $newCache[$key]['not_rec_since'] = $prev['not_rec_since'] ?? $now;
+                }
+            } elseif ($prevStatus === 'online') {
+                $nr = $prev['not_rec_since'] ?? null;
+                $patchKeys['not_recording|' . $key] = $nr ? max(0, time() - strtotime($nr)) : null;
             }
         }
     }
@@ -258,10 +281,10 @@ function runCarMonitor(): void
         $log = file_exists($LOG_FILE) ? (json_decode(file_get_contents($LOG_FILE), true) ?: []) : [];
         $remaining = $patchKeys;
         for ($i = count($log) - 1; $i >= 0 && $remaining; $i--) {
-            $k = ($log[$i]['plate'] ?? '') . '|' . ($log[$i]['channel'] ?? '');
-            if (isset($remaining[$k]) && $log[$i]['event'] === 'lost' && $log[$i]['duration'] === null) {
-                $log[$i]['duration'] = $remaining[$k];
-                unset($remaining[$k]);
+            $evKey = ($log[$i]['event'] ?? '') . '|' . ($log[$i]['plate'] ?? '') . '|' . ($log[$i]['channel'] ?? '');
+            if (isset($remaining[$evKey]) && $log[$i]['duration'] === null) {
+                $log[$i]['duration'] = $remaining[$evKey];
+                unset($remaining[$evKey]);
             }
         }
         foreach ($newLost as $entry) $log[] = $entry;
@@ -269,6 +292,6 @@ function runCarMonitor(): void
         file_put_contents($LOG_FILE, json_encode($log, JSON_UNESCAPED_UNICODE), LOCK_EX);
     }
 
-    $online = count(array_filter($cars, fn($c) => $c['online']));
+    $online = count(array_filter($cars, function($c) { return $c['online']; }));
     echo "[$now] Car: $online/" . count($cars) . " vehicles online.\n";
 }

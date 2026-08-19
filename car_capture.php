@@ -57,6 +57,20 @@ $carPlates = ['1ฒท-5994','2ฒง-6109','2ฒน-8625','2ฒฌ-9096',
 .preview-img-wrap:hover .preview-redo { opacity: 1; }
 .preview-redo:disabled { cursor: default; }
 .preview-img-wrap.loading .preview-redo { display: none; }
+.preview-img-wrap.cap-failed img       { border-color: var(--danger); cursor: default; }
+.preview-img-wrap.cap-failed .preview-redo { opacity: 1; background: var(--danger); color: #fff; }
+.preview-ignore       { position: absolute; top: 4px; left: 4px; background: rgba(0,0,0,.68); color: #fff; border: none; border-radius: 3px; padding: 2px 7px; font-size: 11px; cursor: pointer; opacity: 0; transition: opacity .15s; white-space: nowrap; }
+.preview-img-wrap:hover .preview-ignore { opacity: 1; }
+.preview-img-wrap.cap-failed .preview-ignore { opacity: 1; background: rgba(0,140,80,.85); }
+.preview-img-wrap.loading .preview-ignore { display: none; }
+.preview-img-caption  { position: absolute; left: 0; right: 0; bottom: 0; background: linear-gradient(transparent, rgba(0,0,0,.8)); color: #fff; font-size: 10px; font-family: var(--mono); padding: 10px 5px 3px; border-radius: 0 0 4px 4px; text-align: center; pointer-events: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* Channel was already flagged "signal lost" by the DVR before capture was even
+   attempted — amber, not red, so it reads as a different, known category rather
+   than a fresh capture failure. Comes after .cap-failed so it wins when both apply. */
+.preview-img-wrap.cap-lost img              { border-color: #e8a020; }
+.preview-img-wrap.cap-lost .preview-redo    { opacity: 1; background: #e8a020; color: #000; }
+.preview-img-wrap.cap-lost .preview-img-caption { color: #e8a020; }
 
 
 /* Car selection panel */
@@ -146,6 +160,7 @@ $carPlates = ['1ฒท-5994','2ฒง-6109','2ฒน-8625','2ฒฌ-9096',
 <div id="lb" onclick="closeLb()">
     <span id="lb-close" onclick="closeLb()">✕</span>
     <img id="lb-img" onclick="event.stopPropagation()" alt="">
+    <div id="lb-caption" style="position:fixed;bottom:22px;left:0;right:0;text-align:center;color:#fff;font-size:13px;font-family:var(--mono)"></div>
 </div>
 
 <script>
@@ -153,6 +168,10 @@ var _reportFiles    = [];
 var _captureFiles   = [];
 var _captureTargets = [];
 var _jsession       = null;
+var _lastCars       = [];
+var _textDirty      = false;
+var _ignoredSet     = {}; // idx -> true — failed shots marked "camera genuinely unreachable", excluded from report + grid
+var BLACK_PLACEHOLDER = "data:image/svg+xml;charset=UTF-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='640' height='480'%3E%3Crect width='100%25' height='100%25' fill='%23000'/%3E%3C/svg%3E";
 
 // ── Capture ───────────────────────────────────────────────────────────────────
 
@@ -167,6 +186,7 @@ function capture() {
     _captureFiles   = [];
     _captureTargets = [];
     _jsession       = null;
+    _ignoredSet     = {};
     setLog('<span class="log-info">กำลังตรวจสถานะกล้อง…</span>');
     hidePreview();
 
@@ -184,7 +204,8 @@ function capture() {
             var onlineCars = cars.filter(function(c) { return c.online; });
             if (!onlineCars.length) {
                 setLog('<span class="log-info">ไม่มีรถที่เลือกออนไลน์ขณะนี้</span>');
-                showPreview(buildReport(cars), []);
+                _lastCars = cars;
+                showPreview(buildReport(cars, []), []);
                 setBusy(false);
                 return Promise.reject('done');
             }
@@ -203,18 +224,28 @@ function capture() {
             var targets = [];
             cars.filter(function(c) { return c.online; }).forEach(function(car) {
                 car.channels.forEach(function(ch) {
-                    if (ch.status !== 'lost') targets.push({ car: car, ch: ch });
+                    // Channels the DVR already reports as signal-lost are still attempted
+                    // (the bit can be stale, or the DVR may recover mid-capture) — the
+                    // resulting tile just gets tagged visually so it isn't confused with
+                    // a plain capture failure.
+                    targets.push({ car: car, ch: ch });
                 });
             });
             setLog('<span class="log-info">กำลังถ่ายภาพ 0 / ' + targets.length + ' ช่อง…</span>');
             return captureParallel(targets, init.jsession);
         })
-        .then(function() {
+        .then(function(stillFailed) {
+            (stillFailed || []).forEach(function(t) {
+                _captureFiles.push(null);
+                _captureTargets.push({ car: t.car, ch: t.ch });
+            });
             var files = _captureFiles;
-            setLog(files.length > 0
-                ? '<span class="log-ok">✓ ถ่ายภาพได้ ' + files.length + ' รูป</span>'
+            var okCount = files.filter(function(f) { return f; }).length;
+            setLog(okCount > 0
+                ? '<span class="log-ok">✓ ถ่ายภาพได้ ' + okCount + ' / ' + files.length + ' รูป</span>' + (stillFailed.length ? ' <span class="log-err">(' + stillFailed.length + ' ล้มเหลว — กด Retry ที่รูปสีดำ)</span>' : '')
                 : '<span class="log-info">ไม่สามารถถ่ายภาพได้ — ส่งรายงานข้อความอย่างเดียวได้</span>');
-            showPreview(buildReport(cars), files);
+            _lastCars = cars;
+            showPreview(buildReport(cars, stillFailed), files);
             setBusy(false);
         })
         .catch(function(e) {
@@ -227,11 +258,11 @@ function capture() {
 }
 
 function captureParallel(targets, jsession) {
-    if (!targets.length) return Promise.resolve();
+    if (!targets.length) return Promise.resolve([]);
     var grandTotal = targets.length;
 
     return captureRound(targets, jsession, grandTotal, 0).then(function(failed) {
-        if (!failed.length) return Promise.resolve();
+        if (!failed.length) return [];
         setLog('<span class="log-info">Retry ' + failed.length + ' ช่องที่ไม่สำเร็จ…</span>');
         return new Promise(function(r) { setTimeout(r, 3000); }).then(function() {
             return captureRound(failed, jsession, grandTotal, grandTotal - failed.length);
@@ -383,19 +414,31 @@ function setLog(html) { document.getElementById('capLog').innerHTML = html; }
 
 // ── Report text ───────────────────────────────────────────────────────────────
 
-function buildReport(cars) {
+function buildReport(cars, failedTargets) {
     var now   = new Date();
     var stamp = now.getFullYear() + '-' + pad(now.getMonth() + 1) + '-' + pad(now.getDate())
               + ' ' + pad(now.getHours()) + ':' + pad(now.getMinutes());
     var lines = ['รายงานเช็คกล้องติดรถ', stamp, ''];
+
+    var failMap = {};
+    (failedTargets || []).forEach(function(t) {
+        if (t.ch.status === 'lost') return; // already counted under เสียรอตรวจเช็ค below — don't double-report
+        if (!failMap[t.car.plate]) failMap[t.car.plate] = [];
+        failMap[t.car.plate].push(t.ch.name);
+    });
+
     var n = 1;
     cars.forEach(function(car) {
-        var faultChs = car.online
-            ? car.channels.filter(function(ch) { return ch.status === 'lost'; })
+        var lostChs = car.online
+            ? car.channels.filter(function(ch) { return ch.status === 'lost'; }).map(function(ch) { return ch.name; })
             : [];
-        var statusTh = faultChs.length > 0
-            ? 'เสียรอตรวจเช็ค (' + faultChs.map(function(ch) { return ch.name; }).join(', ') + ')'
-            : 'ปกติ';
+        var failChs = failMap[car.plate] || [];
+
+        var parts = [];
+        if (lostChs.length) parts.push('เสียรอตรวจเช็ค (' + lostChs.join(', ') + ')');
+        if (failChs.length) parts.push('ถ่ายภาพไม่ได้ (' + failChs.join(', ') + ')');
+
+        var statusTh = parts.length ? parts.join(' / ') : 'ปกติ';
         lines.push(n + '. ทะเบียน ' + car.plate + ': ' + statusTh);
         n++;
     });
@@ -406,37 +449,51 @@ function buildReport(cars) {
 
 function showPreview(text, files) {
     document.getElementById('linePreviewText').value = text;
-    _reportFiles = files;
+    _textDirty    = false;
+    _captureFiles = files;
+    _reportFiles  = files;
 
-    var imgGrid  = document.getElementById('previewImages');
-    var imgLabel = document.getElementById('previewImgLabel');
+    var imgGrid = document.getElementById('previewImages');
     imgGrid.innerHTML = '';
-    if (files.length > 0) {
-        imgLabel.style.display = '';
-        imgLabel.textContent   = files.length + ' รูปภาพ';
-        files.forEach(function(f, idx) {
-            var wrap = document.createElement('div');
-            wrap.className = 'preview-img-wrap';
-            wrap.dataset.idx = idx;
+    files.forEach(function(f, idx) {
+        var wrap = document.createElement('div');
+        wrap.className = 'preview-img-wrap';
+        wrap.dataset.idx = idx;
 
-            var img = document.createElement('img');
+        var t      = _captureTargets[idx];
+        var isLost = !!(t && t.ch && t.ch.status === 'lost');
+        var caption = t ? (t.car.plate + ' · ' + t.ch.name + (isLost ? ' · สัญญาณขาด' : '')) : '';
+
+        if (isLost) wrap.classList.add('cap-lost');
+
+        var img = document.createElement('img');
+        if (f) {
             img.src = f + '?t=' + Date.now();
-            img.onclick = function() { openLb(this.src); };
+            img.onclick = function() { openLb(this.src, caption); };
+        } else {
+            img.src = BLACK_PLACEHOLDER;
+            wrap.classList.add('cap-failed');
+        }
 
-            var t = _captureTargets[idx];
-            var redo = document.createElement('button');
-            redo.className = 'preview-redo';
-            redo.title = t ? t.car.plate + ' ' + t.ch.name : 'Re-capture';
-            redo.textContent = '↺ Redo';
-            redo.onclick = function(e) { e.stopPropagation(); redoImage(idx); };
+        var redo = document.createElement('button');
+        redo.className = 'preview-redo';
+        redo.title = t ? t.car.plate + ' ' + t.ch.name : 'Re-capture';
+        redo.textContent = f ? '↺ Redo' : '↺ Retry';
+        redo.onclick = function(e) { e.stopPropagation(); redoImage(idx); };
 
-            wrap.appendChild(img);
-            wrap.appendChild(redo);
-            imgGrid.appendChild(wrap);
-        });
-    } else {
-        imgLabel.style.display = 'none';
-    }
+        wrap.appendChild(img);
+        if (!f) wrap.appendChild(makeIgnoreBtn(idx));
+        if (t) {
+            var captionEl = document.createElement('div');
+            captionEl.className = 'preview-img-caption';
+            captionEl.textContent = caption;
+            wrap.appendChild(captionEl);
+        }
+        wrap.appendChild(redo);
+        imgGrid.appendChild(wrap);
+    });
+
+    updateImgLabel();
 
     document.getElementById('linePreview').classList.add('open');
     document.getElementById('lineSendStatus').textContent = '';
@@ -446,14 +503,51 @@ function hidePreview() {
     document.getElementById('linePreview').classList.remove('open');
 }
 
+// Failed-shot-only button: marks the channel a false positive (camera genuinely
+// unreachable, not a real recording problem) — drops it from the grid and stops
+// it counting toward the report text's "ถ่ายภาพไม่ได้" list.
+function makeIgnoreBtn(idx) {
+    var btn = document.createElement('button');
+    btn.className = 'preview-ignore';
+    btn.title = 'กล้องนี้เข้าถึงไม่ได้จริง — ไม่นับเป็นปัญหาและไม่แสดงในรายการ';
+    btn.textContent = '🚫 Ignore';
+    btn.onclick = function(e) { e.stopPropagation(); ignoreImage(idx); };
+    return btn;
+}
+
+function ignoreImage(idx) {
+    _ignoredSet[idx] = true;
+    var wrap = document.querySelector('.preview-img-wrap[data-idx="' + idx + '"]');
+    if (wrap) wrap.remove();
+    updateImgLabel();
+    refreshReportText();
+}
+
+function updateImgLabel() {
+    var imgLabel = document.getElementById('previewImgLabel');
+    var remaining = 0, failCount = 0;
+    for (var i = 0; i < _captureFiles.length; i++) {
+        if (_ignoredSet[i]) continue;
+        remaining++;
+        if (!_captureFiles[i]) failCount++;
+    }
+    if (remaining > 0) {
+        imgLabel.style.display = '';
+        imgLabel.textContent   = remaining + ' รูปภาพ' + (failCount ? ' (' + failCount + ' ล้มเหลว)' : '');
+    } else {
+        imgLabel.style.display = 'none';
+    }
+}
+
 function redoImage(idx) {
     var target = _captureTargets[idx];
     if (!target || !_jsession) return;
 
     var wrap = document.querySelector('.preview-img-wrap[data-idx="' + idx + '"]');
     if (!wrap) return;
-    var img  = wrap.querySelector('img');
-    var redo = wrap.querySelector('.preview-redo');
+    var img     = wrap.querySelector('img');
+    var redo    = wrap.querySelector('.preview-redo');
+    var caption = target.car.plate + ' · ' + target.ch.name + (target.ch.status === 'lost' ? ' · สัญญาณขาด' : '');
 
     wrap.classList.add('loading');
     redo.disabled    = true;
@@ -462,18 +556,37 @@ function redoImage(idx) {
     captureChannel(target.car, target.ch, _jsession).then(function(file) {
         wrap.classList.remove('loading');
         redo.disabled    = false;
+        var ignoreBtn = wrap.querySelector('.preview-ignore');
         if (file) {
             _captureFiles[idx] = file;
             _reportFiles[idx]  = file;
             img.src = file + '?t=' + Date.now();
+            img.onclick = function() { openLb(this.src, caption); };
+            wrap.classList.remove('cap-failed');
             redo.textContent = '↺ Redo';
-            redo.style.color = '';
+            if (ignoreBtn) ignoreBtn.remove();
         } else {
-            redo.textContent = '✗ Retry';
-            redo.style.color = 'var(--danger)';
-            redo.style.opacity = '1';
+            _captureFiles[idx] = null;
+            _reportFiles[idx]  = null;
+            img.src = BLACK_PLACEHOLDER;
+            img.onclick = null;
+            wrap.classList.add('cap-failed');
+            redo.textContent = '↺ Retry';
+            if (!ignoreBtn) wrap.appendChild(makeIgnoreBtn(idx));
         }
+        updateImgLabel();
+        refreshReportText();
     });
+}
+
+function refreshReportText() {
+    if (_textDirty) return;
+    var stillFailing = [];
+    for (var i = 0; i < _captureFiles.length; i++) {
+        if (!_captureFiles[i] && _captureTargets[i] && !_ignoredSet[i]) stillFailing.push(_captureTargets[i]);
+    }
+    document.getElementById('linePreviewText').value = buildReport(_lastCars, stillFailing);
+    _textDirty = false;
 }
 
 function sendToLineNow() {
@@ -487,7 +600,7 @@ function sendToLineNow() {
     var fd = new FormData();
     fd.append('config_type', 'car');
     fd.append('summary', text);
-    _reportFiles.forEach(function(f) { fd.append('files[]', f); });
+    _reportFiles.forEach(function(f) { if (f) fd.append('files[]', f); });
 
     fetch('send_line_message.php', { method: 'POST', body: fd })
         .then(function(r) { return r.json(); })
@@ -508,8 +621,9 @@ function sendToLineNow() {
 
 // ── Lightbox ──────────────────────────────────────────────────────────────────
 
-function openLb(src) {
+function openLb(src, caption) {
     document.getElementById('lb-img').src = src;
+    document.getElementById('lb-caption').textContent = caption || '';
     document.getElementById('lb').classList.add('open');
 }
 function closeLb() { document.getElementById('lb').classList.remove('open'); }
@@ -549,6 +663,7 @@ function pad(n) { return n < 10 ? '0' + n : '' + n; }
 
 // Init selection count on load
 updateSelCount();
+document.getElementById('linePreviewText').addEventListener('input', function() { _textDirty = true; });
 </script>
 </body>
 </html>

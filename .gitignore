@@ -1,5 +1,7 @@
 # Sensitive config files
 includes/config.php
+includes/car_devices.php
+includes/solar_devices.php
 save_line_settings.php
 
 # Environment files

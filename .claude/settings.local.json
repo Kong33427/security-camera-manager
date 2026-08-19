@@ -31,7 +31,10 @@
       "Skill(code-review)",
       "PowerShell(& \"C:\\\\xampp\\\\php\\\\php.exe\" -l \"C:\\\\xampp\\\\htdocs\\\\security camera manager\\\\watchlist.php\")",
       "PowerShell(& \"C:\\\\xampp\\\\php\\\\php.exe\" -l \"C:\\\\xampp\\\\htdocs\\\\security camera manager\\\\watchlist_check.php\")",
-      "PowerShell(netstat *)"
+      "PowerShell(netstat *)",
+      "WebFetch(domain:192.168.2.10)",
+      "Bash(powershell -Command \"\\(Get-Content 'car_log.php' | Measure-Object -Line\\).Lines\")",
+      "WebFetch(domain:ennexos.sunnyportal.com)"
     ]
   }
 }

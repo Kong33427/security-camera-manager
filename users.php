@@ -6,7 +6,7 @@ $csrf    = csrfToken();
 $message = '';
 $msgType = 'success';
 
-const VALID_PERMS = ['security_cam', 'car_cam', 'snapshots'];
+const VALID_PERMS = ['security_cam', 'car_cam', 'snapshots', 'solar_cell'];
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!verifyCsrf($_POST['csrf'] ?? '')) {
@@ -147,6 +147,7 @@ function permIcon(array $userPerms, string $perm, bool $isAdmin): string {
                     <th style="text-align:center">Security</th>
                     <th style="text-align:center">Car Cam</th>
                     <th style="text-align:center">Snapshots</th>
+                    <th style="text-align:center">Solar</th>
                     <th style="text-align:right">Actions</th>
                 </tr>
             </thead>
@@ -165,6 +166,7 @@ function permIcon(array $userPerms, string $perm, bool $isAdmin): string {
                 <td style="text-align:center"><?= permIcon($uPerms, 'security_cam', $uIsAdmin) ?></td>
                 <td style="text-align:center"><?= permIcon($uPerms, 'car_cam',      $uIsAdmin) ?></td>
                 <td style="text-align:center"><?= permIcon($uPerms, 'snapshots',    $uIsAdmin) ?></td>
+                <td style="text-align:center"><?= permIcon($uPerms, 'solar_cell',   $uIsAdmin) ?></td>
                 <td style="text-align:right">
                     <button class="btn btn-ghost btn-xs"
                         onclick="openEdit(<?= htmlspecialchars(json_encode(['id' => $u['id'], 'username' => $u['username'], 'role' => $u['role'], 'permissions' => $uPerms])) ?>)">Edit</button>
@@ -218,6 +220,9 @@ function permIcon(array $userPerms, string $perm, bool $isAdmin): string {
                 <label style="display:flex;align-items:center;gap:6px;font-size:13px;cursor:pointer">
                     <input type="checkbox" name="permissions[]" value="snapshots"> Trigger Snapshots
                 </label>
+                <label style="display:flex;align-items:center;gap:6px;font-size:13px;cursor:pointer">
+                    <input type="checkbox" name="permissions[]" value="solar_cell"> Solar Section
+                </label>
             </div>
             <div style="margin-top:16px">
                 <button type="submit" class="btn btn-primary btn-sm">Add User</button>
@@ -257,6 +262,9 @@ function permIcon(array $userPerms, string $perm, bool $isAdmin): string {
                         </label>
                         <label style="display:flex;align-items:center;gap:8px;font-size:13px;cursor:pointer">
                             <input type="checkbox" name="permissions[]" value="snapshots" id="ep_snap"> Trigger Snapshots
+                        </label>
+                        <label style="display:flex;align-items:center;gap:8px;font-size:13px;cursor:pointer">
+                            <input type="checkbox" name="permissions[]" value="solar_cell" id="ep_solar"> Solar Section
                         </label>
                     </div>
                 </div>
@@ -311,6 +319,7 @@ function openEdit(user) {
     document.getElementById('ep_security').checked = user.permissions.indexOf('security_cam') !== -1;
     document.getElementById('ep_car').checked      = user.permissions.indexOf('car_cam')      !== -1;
     document.getElementById('ep_snap').checked     = user.permissions.indexOf('snapshots')    !== -1;
+    document.getElementById('ep_solar').checked    = user.permissions.indexOf('solar_cell')   !== -1;
     syncEditPerms(user.role);
     document.getElementById('editModal').classList.add('active');
 }
